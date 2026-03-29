@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Post Project - Prolancer Connect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fdashboard.css') }}">
+  <style>
+    .post-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 720px;
+      box-shadow: 0 8px 30px rgba(10,31,68,.07);
+    }
+
+    .post-card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .post-card-icon {
+      width: 52px;
+      height: 52px;
+      background: var(--blue-light);
+      color: var(--blue);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .post-card-header h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0;
+    }
+
+    .post-card-header p {
+      font-size: .85rem;
+      color: var(--grey-text);
+      margin: 0;
+    }
+
+    .form-label {
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: .4rem;
+      display: block;
+    }
+
+    .form-control, .form-textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: .7rem 1rem;
+      font-size: .9rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--navy);
+      background: var(--grey-light);
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    .form-control:focus, .form-textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(26,86,219,.1);
+      background: var(--white);
+      outline: none;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 130px;
+      line-height: 1.65;
+    }
+
+    .input-with-icon { position: relative; }
+    .input-with-icon i {
+      position: absolute;
+      left: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--grey-text);
+      font-size: .95rem;
+      pointer-events: none;
+    }
+    .input-with-icon .form-control { padding-left: 2.5rem; }
+
+    .budget-hint {
+      font-size: .78rem;
+      color: var(--grey-text);
+      margin-top: .35rem;
+    }
+
+    .form-tip {
+      background: var(--blue-light);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 8px 8px 0;
+      padding: .75rem 1rem;
+      font-size: .82rem;
+      color: #1e40af;
+      margin-bottom: 1.8rem;
+      display: flex;
+      align-items: flex-start;
+      gap: .5rem;
+    }
+
+    .btn-submit {
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      padding: .8rem 2rem;
+      font-size: .95rem;
+      font-weight: 700;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 16px rgba(26,86,219,.3);
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .btn-submit:hover {
+      background: var(--navy);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(26,86,219,.35);
+    }
+
+    .btn-cancel {
+      background: transparent;
+      color: var(--grey-text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: .8rem 1.6rem;
+      font-size: .95rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .btn-cancel:hover { border-color: var(--navy); color: var(--navy); }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="dash-navbar">
+  <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="/">Prolancer<span>Connect</span></a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="role-badge"><i class="bi bi-briefcase-fill me-1"></i>Client</span>
+      <a href="/dashboard" class="logout-btn"><i class="bi bi-grid me-1"></i>Dashboard</a>
+      <a href="/logout" class="logout-btn"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-layout">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">C</div>
+      <div class="sidebar-info">
+        <div class="sidebar-name">{{ username }}</div>
+        <div class="sidebar-role">Client Account</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+      <a href="/dashboard" class="nav-item">
+        <i class="bi bi-grid-fill"></i> Dashboard
+      </a>
+      <a href="/post_project" class="nav-item active">
+        <i class="bi bi-plus-circle-fill"></i> Post New Project
+      </a>
+      <a href="/view_applications" class="nav-item">
+        <i class="bi bi-people-fill"></i> View Applications
+      </a>
+      <a href="#" class="nav-item">
+        <i class="bi bi-folder2-open"></i> My Projects
+      </a>
+      <div class="nav-section-label mt-3">Account</div>
+      <a href="/logout" class="nav-item nav-logout">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="dash-main">
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash-msg flash-{{ category }}">
+            <i class="bi bi-info-circle-fill"></i> {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Breadcrumb -->
+    <div class="d-flex align-items-center gap-2 mb-3" style="font-size:.82rem; color:var(--grey-text);">
+      <a href="/dashboard" style="color:var(--grey-text); text-decoration:none;">Dashboard</a>
+      <i class="bi bi-chevron-right" style="font-size:.7rem;"></i>
+      <span style="color:var(--navy); font-weight:600;">Post New Project</span>
+    </div>
+
+    <!-- Form Card -->
+    <div class="post-card">
+
+      <div class="post-card-header">
+        <div class="post-card-icon">
+          <i class="bi bi-plus-circle-fill"></i>
+        </div>
+        <div>
+          <h2>Post a New Project</h2>
+          <p>Fill in the details below — freelancers will be able to browse and apply</p>
+        </div>
+      </div>
+
+      <div class="form-tip">
+        <i class="bi bi-lightbulb-fill" style="flex-shrink:0; margin-top:1px;"></i>
+        <span>Tip: A clear title, detailed description, and realistic budget attracts better freelancer proposals.</span>
+      </div>
+
+      <!-- FORM — exact field names: title, description, budget -->
+      <form method="POST">
+
+        <!-- Title -->
+        <div class="mb-4">
+          <label class="form-label" for="title">
+            Project Title <span style="color:#ef4444;">*</span>
+          </label>
+          <div class="input-with-icon">
+            <i class="bi bi-briefcase-fill"></i>
+            <input
+              type="text"
+              class="form-control"
+              id="title"
+              name="title"
+              placeholder="e.g. Build a Flask REST API"
+              required
+            />
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-4">
+          <label class="form-label" for="description">
+            Project Description <span style="color:#ef4444;">*</span>
+          </label>
+          <textarea
+            class="form-textarea"
+            id="description"
+            name="description"
+            placeholder="Describe what you need done, required skills, timeline, and any other relevant details..."
+            required
+          ></textarea>
+        </div>
+
+        <!-- Budget -->
+        <div class="mb-4">
+          <label class="form-label" for="budget">
+            Budget (₹) <span style="color:#ef4444;">*</span>
+          </label>
+          <div class="input-with-icon">
+            <i class="bi bi-currency-rupee"></i>
+            <input
+              type="number"
+              class="form-control"
+              id="budget"
+              name="budget"
+              placeholder="e.g. 15000"
+              min="0"
+              required
+            />
+          </div>
+          <div class="budget-hint">Enter your budget in Indian Rupees (₹)</div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="d-flex align-items-center gap-3 mt-2">
+          <button type="submit" class="btn-submit">
+            <i class="bi bi-send-fill"></i> Post Project
+          </button>
+          <a href="/dashboard" class="btn-cancel">
+            <i class="bi bi-x-lg"></i> Cancel
+          </a>
+        </div>
+
+      </form>
+    </div>
+
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer class="dash-footer">
+  <span>© 2025 ProlancerConnect </span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

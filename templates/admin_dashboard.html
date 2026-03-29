@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard - Prolancer Connect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fdashboard.css') }}">
+  <style>
+    .admin-navbar { background: var(--navy) !important; border-bottom: none !important; }
+    .admin-navbar .navbar-brand { color: var(--white) !important; }
+    .admin-navbar .navbar-brand span { color: #fbbf24 !important; }
+    .admin-navbar .logout-btn { color: #94a3b8 !important; border-color: #334155 !important; }
+    .admin-navbar .logout-btn:hover { color: var(--white) !important; border-color: #64748b !important; background: #1e293b !important; }
+    .admin-badge-nav {
+      background: #fef3c7;
+      color: #d97706;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .25rem .7rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .admin-sidebar { background: #0f172a !important; border-right: 1px solid #1e293b !important; }
+    .admin-sidebar .sidebar-name { color: var(--white) !important; }
+    .admin-sidebar .sidebar-role { color: #64748b !important; }
+    .admin-sidebar .nav-section-label { color: #475569 !important; }
+    .admin-sidebar .nav-item { color: #94a3b8 !important; }
+    .admin-sidebar .nav-item:hover { background: #1e293b !important; color: var(--white) !important; }
+    .admin-sidebar .nav-item.active { background: #fbbf24 !important; color: #0f172a !important; }
+    .admin-sidebar .nav-logout:hover { background: #fee2e2 !important; color: #dc2626 !important; }
+    .admin-sidebar .sidebar-avatar { background: linear-gradient(135deg, #d97706, #f59e0b) !important; }
+
+    .stat-card-admin {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: box-shadow .2s, transform .2s;
+    }
+    .stat-card-admin:hover { box-shadow: 0 8px 24px rgba(10,31,68,.1); transform: translateY(-2px); }
+
+    .stat-icon-admin {
+      width: 52px; height: 52px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .stat-number-admin {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1;
+    }
+    .stat-label-admin { font-size: .78rem; color: var(--grey-text); font-weight: 500; margin-top: .2rem; }
+
+    .quick-link-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      transition: all .2s;
+    }
+    .quick-link-card:hover { box-shadow: 0 8px 24px rgba(10,31,68,.1); transform: translateY(-2px); color: var(--navy); border-color: #bfdbfe; }
+    .quick-link-icon {
+      width: 46px; height: 46px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+    .quick-link-label { font-weight: 700; font-size: .9rem; }
+    .quick-link-sub { font-size: .78rem; color: var(--grey-text); }
+  </style>
+</head>
+<body>
+
+<nav class="dash-navbar admin-navbar">
+  <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="/admin/dashboard">Prolancer<span>Connect</span></a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="admin-badge-nav"><i class="bi bi-shield-fill me-1"></i>Admin</span>
+      <a href="/admin/logout" class="logout-btn"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="sidebar admin-sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">A</div>
+      <div class="sidebar-info">
+        <div class="sidebar-name">Admin</div>
+        <div class="sidebar-role">Administrator</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Admin Menu</div>
+      <a href="/admin/dashboard" class="nav-item active"><i class="bi bi-grid-fill"></i> Dashboard</a>
+      <a href="/admin/users" class="nav-item"><i class="bi bi-people-fill"></i> Manage Users</a>
+      <a href="/admin/projects" class="nav-item"><i class="bi bi-folder2-open"></i> Manage Projects</a>
+      <a href="/admin/applications" class="nav-item"><i class="bi bi-send-fill"></i> All Applications</a>
+      <div class="nav-section-label mt-3">System</div>
+      <a href="/admin/logout" class="nav-item nav-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash-msg flash-{{ category }}">
+      <i class="bi bi-info-circle-fill"></i> {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Admin Dashboard</h1>
+        <p class="dash-sub">Overview of the entire Prolancer Connect platform</p>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-4">
+        <div class="stat-card-admin">
+          <div class="stat-icon-admin" style="background:#dbeafe; color:#1a56db;">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number-admin">{{ total_freelancers }}</div>
+            <div class="stat-label-admin">Freelancers</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="stat-card-admin">
+          <div class="stat-icon-admin" style="background:#fef3c7; color:#d97706;">
+            <i class="bi bi-briefcase-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number-admin">{{ total_clients }}</div>
+            <div class="stat-label-admin">Clients</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="stat-card-admin">
+          <div class="stat-icon-admin" style="background:#dcfce7; color:#16a34a;">
+            <i class="bi bi-folder2-open"></i>
+          </div>
+          <div>
+            <div class="stat-number-admin">{{ total_projects }}</div>
+            <div class="stat-label-admin">Total Projects</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="stat-card-admin">
+          <div class="stat-icon-admin" style="background:#f3e8ff; color:#9333ea;">
+            <i class="bi bi-send-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number-admin">{{ total_applications }}</div>
+            <div class="stat-label-admin">Total Applications</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="stat-card-admin">
+          <div class="stat-icon-admin" style="background:#dcfce7; color:#16a34a;">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number-admin">{{ total_approved }}</div>
+            <div class="stat-label-admin">Approved</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-4">
+        <div class="stat-card-admin">
+          <div class="stat-icon-admin" style="background:#fef3c7; color:#d97706;">
+            <i class="bi bi-clock-fill"></i>
+          </div>
+          <div>
+            <div class="stat-number-admin">{{ total_pending }}</div>
+            <div class="stat-label-admin">Pending</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="section-title">Quick Actions</div>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <a href="/admin/users" class="quick-link-card">
+          <div class="quick-link-icon" style="background:#dbeafe; color:#1a56db;">
+            <i class="bi bi-people-fill"></i>
+          </div>
+          <div>
+            <div class="quick-link-label">Manage Users</div>
+            <div class="quick-link-sub">View and delete users</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/admin/projects" class="quick-link-card">
+          <div class="quick-link-icon" style="background:#dcfce7; color:#16a34a;">
+            <i class="bi bi-folder2-open"></i>
+          </div>
+          <div>
+            <div class="quick-link-label">Manage Projects</div>
+            <div class="quick-link-sub">View and delete projects</div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4">
+        <a href="/admin/applications" class="quick-link-card">
+          <div class="quick-link-icon" style="background:#f3e8ff; color:#9333ea;">
+            <i class="bi bi-send-fill"></i>
+          </div>
+          <div>
+            <div class="quick-link-label">All Applications</div>
+            <div class="quick-link-sub">View all submitted proposals</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer class="dash-footer">
+  <span>© 2025 ProlancerConnect — Admin Panel</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

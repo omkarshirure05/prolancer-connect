@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>View Applications - Prolancer Connect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fdashboard.css') }}">
+  <style>
+    .app-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: .9rem;
+      height: 100%;
+      transition: box-shadow .2s;
+    }
+    .app-card:hover { box-shadow: 0 8px 26px rgba(10,31,68,.08); }
+    .app-project-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--blue);
+      margin-bottom: .25rem;
+    }
+    .app-freelancer-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .freelancer-avatar {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #fff;
+      font-size: .85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .status-badge {
+      font-size: .72rem;
+      font-weight: 700;
+      padding: .28rem .75rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .badge-pending  { background: #fef3c7; color: #d97706; }
+    .badge-approved { background: #dcfce7; color: #166534; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; }
+
+    /* ── SKILLS ── */
+    .skills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .35rem;
+      margin-top: .3rem;
+    }
+    .skill-tag {
+      background: var(--blue-light);
+      color: var(--blue);
+      font-size: .7rem;
+      font-weight: 700;
+      padding: .18rem .6rem;
+      border-radius: 999px;
+      letter-spacing: .03em;
+    }
+    .no-skills {
+      font-size: .75rem;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    .proposal-box {
+      background: var(--grey-light);
+      border-radius: 10px;
+      padding: .85rem 1rem;
+      border-left: 3px solid var(--border);
+      font-size: .875rem;
+      color: var(--grey-text);
+      line-height: 1.65;
+    }
+    .proposal-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: #94a3b8;
+      margin-bottom: .35rem;
+    }
+    .action-row {
+      display: flex;
+      gap: .6rem;
+      padding-top: .75rem;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .btn-approve {
+      flex: 1;
+      background: #dcfce7;
+      color: #166534;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 8px;
+      padding: .5rem;
+      font-size: .82rem;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+    }
+    .btn-approve:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-reject {
+      flex: 1;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1.5px solid #fecaca;
+      border-radius: 8px;
+      padding: .5rem;
+      font-size: .82rem;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+    }
+    .btn-reject:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .decided-label {
+      flex: 1;
+      text-align: center;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--grey-text);
+      padding: .5rem;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--grey-text);
+    }
+    .empty-state i { font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem; display: block; }
+    .empty-state h4 { font-size: 1.1rem; color: var(--navy); margin-bottom: .5rem; }
+  </style>
+</head>
+<body>
+
+<nav class="dash-navbar">
+  <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="/">Prolancer<span>Connect</span></a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="role-badge"><i class="bi bi-briefcase-fill me-1"></i>Client</span>
+      <a href="/dashboard" class="logout-btn"><i class="bi bi-grid me-1"></i>Dashboard</a>
+      <a href="/logout" class="logout-btn"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">{{ session['username'][0] | upper }}</div>
+      <div class="sidebar-info">
+        <div class="sidebar-name">{{ session['username'] }}</div>
+        <div class="sidebar-role">Client Account</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+      <a href="/dashboard" class="nav-item"><i class="bi bi-grid-fill"></i> Dashboard</a>
+      <a href="/post_project" class="nav-item"><i class="bi bi-plus-circle-fill"></i> Post New Project</a>
+      <a href="/view_applications" class="nav-item active"><i class="bi bi-people-fill"></i> View Applications</a>
+      <a href="/my_projects" class="nav-item"><i class="bi bi-folder2-open"></i> My Projects</a>
+      <div class="nav-section-label mt-3">Account</div>
+      <a href="/logout" class="nav-item nav-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash-msg flash-{{ category }}">
+      <i class="bi bi-info-circle-fill"></i> {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Applications Received</h1>
+        <p class="dash-sub">Review proposals from freelancers and accept or reject them</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/dashboard" class="btn-post" style="background:var(--navy);">
+          <i class="bi bi-arrow-left me-2"></i>Back
+        </a>
+        <a href="/post_project" class="btn-post">
+          <i class="bi bi-plus-lg me-2"></i>Post New Project
+        </a>
+      </div>
+    </div>
+
+    {% if applications %}
+    <div class="row g-3">
+    {% for app in applications %}
+    <div class="col-md-6 col-lg-4">
+      <div class="app-card">
+
+        <div class="d-flex align-items-start justify-content-between gap-2">
+          <div>
+            <div class="app-project-label">{{ app[1] }}</div>
+            <div class="app-freelancer-name">
+              <div class="freelancer-avatar">{{ app[2][0] | upper }}</div>
+              {{ app[2] }}
+            </div>
+
+            <!-- SKILLS — app[5] = users.skills -->
+            {% if app[5] %}
+            <div class="skills-row mt-1">
+              {% for skill in app[5].split(',') %}
+              <span class="skill-tag">{{ skill.strip() }}</span>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="no-skills mt-1">No skills listed</div>
+            {% endif %}
+
+          </div>
+          {% if app[4] == 'Approved' %}
+          <span class="status-badge badge-approved"><i class="bi bi-check-circle-fill me-1"></i>Approved</span>
+          {% elif app[4] == 'Rejected' %}
+          <span class="status-badge badge-rejected"><i class="bi bi-x-circle-fill me-1"></i>Rejected</span>
+          {% else %}
+          <span class="status-badge badge-pending"><i class="bi bi-clock-fill me-1"></i>Pending</span>
+          {% endif %}
+        </div>
+
+        <div class="proposal-box">
+          <div class="proposal-label">Proposal</div>
+          {{ app[3] }}
+        </div>
+
+        <div class="action-row">
+          {% if app[4] == "Pending" %}
+          <a href="/update_status/{{ app[0] }}/Approved" class="btn-approve">
+            <i class="bi bi-check-lg"></i> Approve
+          </a>
+          <a href="/update_status/{{ app[0] }}/Rejected" class="btn-reject">
+            <i class="bi bi-x-lg"></i> Reject
+          </a>
+          {% else %}
+          <div class="decided-label">
+            {% if app[4] == 'Approved' %}
+            <i class="bi bi-check-circle-fill text-success me-1"></i> Approved
+            {% else %}
+            <i class="bi bi-x-circle-fill text-danger me-1"></i> Rejected
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-people"></i>
+      <h4>No Applications Yet</h4>
+      <p>No freelancers have applied to your projects yet.</p>
+      <a href="/post_project" style="color:var(--blue); font-weight:600; text-decoration:none;">
+        Post a project to get started →
+      </a>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+
+<footer class="dash-footer">
+  <span>© 2025 ProlancerConnect </span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

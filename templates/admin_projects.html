@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Projects - Admin | Prolancer Connect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fdashboard.css') }}">
+  <style>
+    .admin-navbar { background: var(--navy) !important; border-bottom: none !important; }
+    .admin-navbar .navbar-brand { color: var(--white) !important; }
+    .admin-navbar .navbar-brand span { color: #fbbf24 !important; }
+    .admin-navbar .logout-btn { color: #94a3b8 !important; border-color: #334155 !important; }
+    .admin-navbar .logout-btn:hover { color: var(--white) !important; border-color: #64748b !important; background: #1e293b !important; }
+    .admin-badge-nav { background: #fef3c7; color: #d97706; font-size: .72rem; font-weight: 700; padding: .25rem .7rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .05em; }
+    .admin-sidebar { background: #0f172a !important; border-right: 1px solid #1e293b !important; }
+    .admin-sidebar .sidebar-name { color: var(--white) !important; }
+    .admin-sidebar .sidebar-role { color: #64748b !important; }
+    .admin-sidebar .nav-section-label { color: #475569 !important; }
+    .admin-sidebar .nav-item { color: #94a3b8 !important; }
+    .admin-sidebar .nav-item:hover { background: #1e293b !important; color: var(--white) !important; }
+    .admin-sidebar .nav-item.active { background: #fbbf24 !important; color: #0f172a !important; }
+    .admin-sidebar .nav-logout:hover { background: #fee2e2 !important; color: #dc2626 !important; }
+    .admin-sidebar .sidebar-avatar { background: linear-gradient(135deg, #d97706, #f59e0b) !important; }
+
+    .project-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      height: 100%;
+      transition: box-shadow .2s;
+    }
+    .project-card:hover { box-shadow: 0 6px 20px rgba(10,31,68,.08); }
+    .project-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 800; color: var(--navy); }
+    .project-client { font-size: .78rem; color: var(--grey-text); display: flex; align-items: center; gap: .3rem; }
+    .project-desc { font-size: .82rem; color: var(--grey-text); line-height: 1.6; overflow: hidden; max-height: 3.5rem; }
+    .project-footer { display: flex; align-items: center; justify-content: space-between; padding-top: .75rem; border-top: 1px solid var(--border); gap: .5rem; flex-wrap: wrap; }
+    .budget-tag { background: #dcfce7; color: #166534; font-size: .78rem; font-weight: 700; padding: .25rem .7rem; border-radius: 999px; display: inline-flex; align-items: center; gap: .3rem; }
+    .apps-tag { background: var(--blue-light); color: var(--blue); font-size: .72rem; font-weight: 600; padding: .2rem .6rem; border-radius: 999px; }
+    .btn-delete-sm {
+      background: #fee2e2; color: #991b1b; border: 1.5px solid #fecaca; border-radius: 7px;
+      padding: .3rem .8rem; font-size: .75rem; font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center; gap: .3rem; transition: all .2s;
+    }
+    .btn-delete-sm:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+  </style>
+</head>
+<body>
+
+<nav class="dash-navbar admin-navbar">
+  <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="/admin/dashboard">Prolancer<span>Connect</span></a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="admin-badge-nav"><i class="bi bi-shield-fill me-1"></i>Admin</span>
+      <a href="/admin/logout" class="logout-btn"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="sidebar admin-sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">A</div>
+      <div class="sidebar-info">
+        <div class="sidebar-name">Admin</div>
+        <div class="sidebar-role">Administrator</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Admin Menu</div>
+      <a href="/admin/dashboard" class="nav-item"><i class="bi bi-grid-fill"></i> Dashboard</a>
+      <a href="/admin/users" class="nav-item"><i class="bi bi-people-fill"></i> Manage Users</a>
+      <a href="/admin/projects" class="nav-item active"><i class="bi bi-folder2-open"></i> Manage Projects</a>
+      <a href="/admin/applications" class="nav-item"><i class="bi bi-send-fill"></i> All Applications</a>
+      <div class="nav-section-label mt-3">System</div>
+      <a href="/admin/logout" class="nav-item nav-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash-msg flash-{{ category }}">
+      <i class="bi bi-info-circle-fill"></i> {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Manage Projects</h1>
+        <p class="dash-sub">View and delete all posted projects — Total: {{ projects | length }}</p>
+      </div>
+    </div>
+
+    {% if projects %}
+    <div class="row g-3">
+    {% for project in projects %}
+    <div class="col-md-6 col-lg-4">
+      <div class="project-card">
+        <div class="project-title">{{ project[1] }}</div>
+        <div class="project-client"><i class="bi bi-person-circle"></i> {{ project[4] }}</div>
+        <div class="project-desc">{{ project[2] }}</div>
+        <div class="project-footer">
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="budget-tag"><i class="bi bi-currency-rupee"></i> ₹{{ project[3] }}</span>
+            <span class="apps-tag"><i class="bi bi-people-fill me-1"></i>{{ project[5] }} app{{ 's' if project[5] != 1 else '' }}</span>
+          </div>
+          <a href="/admin/delete_project/{{ project[0] }}"
+             class="btn-delete-sm"
+             onclick="return confirm('Delete project {{ project[1] }}? All applications will also be deleted!')">
+            <i class="bi bi-trash-fill"></i> Delete
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center; padding:4rem; color:var(--grey-text);">
+      <i class="bi bi-folder2-open" style="font-size:3rem; color:#cbd5e1; display:block; margin-bottom:1rem;"></i>
+      <h4>No Projects Found</h4>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+
+<footer class="dash-footer">
+  <span>© 2025 ProlancerConnect — Admin Panel</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

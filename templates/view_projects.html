@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>View Projects - Prolancer Connect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fdashboard.css') }}">
+  <style>
+    .project-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem;
+      transition: box-shadow .25s, transform .2s, border-color .2s;
+    }
+    .project-card:hover {
+      box-shadow: 0 10px 32px rgba(26,86,219,.1);
+      transform: translateY(-2px);
+      border-color: #bfdbfe;
+    }
+    .project-card.accepted-card {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      opacity: .85;
+    }
+    .project-card.accepted-card:hover {
+      transform: none;
+      box-shadow: none;
+      border-color: #e2e8f0;
+    }
+    .project-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: .4rem;
+    }
+    .project-client {
+      font-size: .78rem;
+      color: var(--grey-text);
+      margin-bottom: .9rem;
+      display: flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .project-desc {
+      font-size: .875rem;
+      color: var(--grey-text);
+      line-height: 1.65;
+      margin-bottom: 1.1rem;
+      overflow: hidden;
+      max-height: 4.5rem;
+    }
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .75rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .budget-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      background: #dcfce7;
+      color: #166534;
+      font-size: .82rem;
+      font-weight: 700;
+      padding: .3rem .8rem;
+      border-radius: 999px;
+    }
+    .open-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      background: var(--blue-light);
+      color: var(--blue);
+      font-size: .75rem;
+      font-weight: 700;
+      padding: .25rem .7rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .accepted-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      background: #fef3c7;
+      color: #d97706;
+      font-size: .75rem;
+      font-weight: 700;
+      padding: .25rem .7rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+    .btn-apply {
+      background: var(--blue);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      padding: .5rem 1.3rem;
+      font-size: .85rem;
+      font-weight: 700;
+      font-family: 'DM Sans', sans-serif;
+      text-decoration: none;
+      transition: background .2s, transform .15s;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+    }
+    .btn-apply:hover { background: var(--navy); color: var(--white); transform: translateY(-1px); }
+
+    .btn-accepted {
+      background: #fef3c7;
+      color: #d97706;
+      border: 1.5px solid #fde68a;
+      border-radius: 8px;
+      padding: .5rem 1.3rem;
+      font-size: .82rem;
+      font-weight: 700;
+      font-family: 'DM Sans', sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      cursor: not-allowed;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--grey-text);
+    }
+    .empty-state i { font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem; display: block; }
+    .empty-state h4 { font-size: 1.1rem; color: var(--navy); margin-bottom: .5rem; }
+    .empty-state p { font-size: .875rem; }
+
+    .projects-count {
+      font-size: .82rem;
+      color: var(--grey-text);
+      margin-bottom: 1.2rem;
+      font-weight: 500;
+    }
+    .projects-count span { color: var(--blue); font-weight: 700; }
+
+    .search-bar {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem 1.4rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .search-input-wrap i {
+      position: absolute;
+      left: .9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--grey-text);
+      font-size: .9rem;
+    }
+    .search-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: .6rem 1rem .6rem 2.4rem;
+      font-size: .875rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--navy);
+      background: var(--grey-light);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .search-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(26,86,219,.1);
+      background: var(--white);
+      outline: none;
+    }
+    .filter-select {
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: .6rem 1rem;
+      font-size: .875rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--navy);
+      background: var(--grey-light);
+      cursor: pointer;
+      transition: border-color .2s;
+      min-width: 160px;
+    }
+    .filter-select:focus { border-color: var(--blue); outline: none; }
+    .btn-clear {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1.5px solid #fecaca;
+      border-radius: 9px;
+      padding: .6rem 1rem;
+      font-size: .82rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+    }
+    .btn-clear:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .no-results {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--grey-text);
+      display: none;
+    }
+    .no-results i { font-size: 2.5rem; color: #cbd5e1; margin-bottom: 1rem; display: block; }
+    .no-results h4 { font-size: 1rem; color: var(--navy); margin-bottom: .4rem; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="dash-navbar">
+  <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="/">Prolancer<span>Connect</span></a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="role-badge freelancer-badge"><i class="bi bi-laptop me-1"></i>Freelancer</span>
+      <a href="/dashboard" class="logout-btn"><i class="bi bi-grid me-1"></i>Dashboard</a>
+      <a href="/logout" class="logout-btn"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-layout">
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar freelancer-avatar">{{ session['username'][0] | upper }}</div>
+      <div class="sidebar-info">
+        <div class="sidebar-name">{{ session['username'] }}</div>
+        <div class="sidebar-role">Freelancer Account</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+      <a href="/dashboard" class="nav-item"><i class="bi bi-grid-fill"></i> Dashboard</a>
+      <a href="/view_projects" class="nav-item active"><i class="bi bi-folder2-open"></i> View Projects</a>
+      <a href="/my_applications" class="nav-item"><i class="bi bi-send-fill"></i> My Applications</a>
+      <div class="nav-section-label mt-3">Account</div>
+      <a href="/logout" class="nav-item nav-logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show mt-3" role="alert">
+      <i class="bi bi-info-circle-fill me-2"></i> {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="dash-header">
+      <div>
+        <h1 class="dash-title">Available Projects</h1>
+        <p class="dash-sub">Browse open projects and submit your proposal</p>
+      </div>
+    </div>
+
+    {% if projects %}
+
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <i class="bi bi-search"></i>
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="Search by title or description..."
+          oninput="filterProjects()"
+        />
+      </div>
+      <select class="filter-select" id="budgetFilter" onchange="filterProjects()">
+        <option value="">All Budgets</option>
+        <option value="5000">Under ₹5,000</option>
+        <option value="10000">Under ₹10,000</option>
+        <option value="25000">Under ₹25,000</option>
+        <option value="50000">Under ₹50,000</option>
+        <option value="999999">Above ₹50,000</option>
+      </select>
+      <button class="btn-clear" onclick="clearFilters()">
+        <i class="bi bi-x-lg"></i> Clear
+      </button>
+    </div>
+
+    <div class="projects-count">
+      Showing <span id="visibleCount">{{ projects | length }}</span> of
+      <span>{{ projects | length }}</span> available project{{ 's' if projects | length != 1 else '' }}
+    </div>
+
+    <div class="row g-3" id="projectsGrid">
+    {% for project in projects %}
+    <div class="col-md-6 col-lg-4 project-item"
+         data-title="{{ project[1] | lower }}"
+         data-desc="{{ project[2] | lower }}"
+         data-budget="{{ project[3] }}">
+
+      <div class="project-card {% if project[5] == 1 %}accepted-card{% endif %}">
+
+        <div class="d-flex align-items-start justify-content-between mb-1">
+          <div class="project-title">{{ project[1] }}</div>
+          {% if project[5] == 1 %}
+          <span class="accepted-tag">
+            <i class="bi bi-lock-fill" style="font-size:.55rem;"></i> Filled
+          </span>
+          {% else %}
+          <span class="open-tag">
+            <i class="bi bi-circle-fill" style="font-size:.45rem;"></i> Open
+          </span>
+          {% endif %}
+        </div>
+
+        <div class="project-client">
+          <i class="bi bi-person-circle"></i> Posted by {{ project[4] }}
+        </div>
+
+        <div class="project-desc">{{ project[2] }}</div>
+
+        <div class="project-footer">
+          <span class="budget-tag">
+            <i class="bi bi-currency-rupee"></i> ₹{{ project[3] }}
+          </span>
+
+          {% if project[5] == 1 %}
+          <span class="btn-accepted">
+            <i class="bi bi-check-circle-fill"></i> Already Accepted
+          </span>
+          {% else %}
+          <a href="/apply/{{ project[0] }}" class="btn-apply">
+            <i class="bi bi-send-fill"></i> Apply Now
+          </a>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+
+    <div class="no-results" id="noResults">
+      <i class="bi bi-search"></i>
+      <h4>No Projects Found</h4>
+      <p>Try a different search term or budget filter.</p>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <i class="bi bi-folder2-open"></i>
+      <h4>No Projects Available</h4>
+      <p>There are no open projects right now. Check back later!</p>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+
+<footer class="dash-footer">
+  <span>© 2025 ProlancerConnect</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function filterProjects() {
+    const searchVal = document.getElementById('searchInput').value.toLowerCase();
+    const budgetVal = document.getElementById('budgetFilter').value;
+    const items     = document.querySelectorAll('.project-item');
+    let visible     = 0;
+
+    items.forEach(item => {
+      const title  = item.getAttribute('data-title');
+      const desc   = item.getAttribute('data-desc');
+      const budget = parseInt(item.getAttribute('data-budget'));
+
+      const matchSearch = title.includes(searchVal) || desc.includes(searchVal);
+
+      let matchBudget = true;
+      if (budgetVal) {
+        const maxBudget = parseInt(budgetVal);
+        if (maxBudget === 999999) {
+          matchBudget = budget > 50000;
+        } else {
+          matchBudget = budget <= maxBudget;
+        }
+      }
+
+      if (matchSearch && matchBudget) {
+        item.style.display = '';
+        visible++;
+      } else {
+        item.style.display = 'none';
+      }
+    });
+
+    document.getElementById('visibleCount').textContent = visible;
+    document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
+  }
+
+  function clearFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('budgetFilter').value = '';
+    filterProjects();
+  }
+</script>
+</body>
+</html>

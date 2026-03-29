@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Apply to Project - Prolancer Connect</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fdashboard.css') }}">
+  <style>
+    .apply-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 680px;
+      box-shadow: 0 8px 30px rgba(10,31,68,.07);
+    }
+    .apply-card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .apply-icon {
+      width: 52px; height: 52px;
+      background: #f3e8ff;
+      color: #7c3aed;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+    .apply-card-header h2 { font-size: 1.5rem; font-weight: 800; color: var(--navy); margin: 0; }
+    .apply-card-header p  { font-size: .85rem; color: var(--grey-text); margin: 0; }
+
+    .form-label {
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: .4rem;
+      display: block;
+    }
+
+    textarea[name="proposal"] {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: .85rem 1rem;
+      font-size: .9rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--navy);
+      background: var(--grey-light);
+      resize: vertical;
+      min-height: 170px;
+      line-height: 1.7;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    textarea[name="proposal"]:focus {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124,58,237,.1);
+      background: var(--white);
+      outline: none;
+    }
+
+    .tip-box {
+      background: #f3e8ff;
+      border-left: 3px solid #7c3aed;
+      border-radius: 0 8px 8px 0;
+      padding: .75rem 1rem;
+      font-size: .82rem;
+      color: #6b21a8;
+      margin-bottom: 1.8rem;
+      display: flex;
+      align-items: flex-start;
+      gap: .5rem;
+    }
+
+    button[type="submit"] {
+      background: #7c3aed;
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      padding: .8rem 2rem;
+      font-size: .95rem;
+      font-weight: 700;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      transition: background .2s, transform .15s;
+      box-shadow: 0 4px 16px rgba(124,58,237,.3);
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    button[type="submit"]:hover { background: #5b21b6; transform: translateY(-1px); }
+
+    .btn-back {
+      background: transparent;
+      color: var(--grey-text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: .78rem 1.6rem;
+      font-size: .9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all .2s;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .btn-back:hover { border-color: var(--navy); color: var(--navy); }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="dash-navbar">
+  <div class="container-fluid px-4 d-flex align-items-center justify-content-between">
+    <a class="navbar-brand" href="/">Prolancer<span>Connect</span></a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="role-badge freelancer-badge"><i class="bi bi-laptop me-1"></i>Freelancer</span>
+      <a href="/dashboard" class="logout-btn"><i class="bi bi-grid me-1"></i>Dashboard</a>
+      <a href="/logout" class="logout-btn"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="dash-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar freelancer-avatar">{{ session['username'][0] | upper }}</div>
+      <div class="sidebar-info">
+        <div class="sidebar-name">{{ session['username'] }}</div>
+        <div class="sidebar-role">Freelancer Account</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Main Menu</div>
+      <a href="/dashboard" class="nav-item">
+        <i class="bi bi-grid-fill"></i> Dashboard
+      </a>
+      <a href="/view_projects" class="nav-item active">
+        <i class="bi bi-folder2-open"></i> View Projects
+      </a>
+      <a href="/my_applications" class="nav-item">
+        <i class="bi bi-send-fill"></i> My Applications
+      </a>
+      <div class="nav-section-label mt-3">Account</div>
+      <a href="/logout" class="nav-item nav-logout">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="dash-main">
+
+    <!-- Breadcrumb -->
+    <div class="d-flex align-items-center gap-2 mb-3" style="font-size:.82rem; color:var(--grey-text);">
+      <a href="/dashboard" style="color:var(--grey-text); text-decoration:none;">Dashboard</a>
+      <i class="bi bi-chevron-right" style="font-size:.7rem;"></i>
+      <a href="/view_projects" style="color:var(--grey-text); text-decoration:none;">Projects</a>
+      <i class="bi bi-chevron-right" style="font-size:.7rem;"></i>
+      <span style="color:var(--navy); font-weight:600;">Apply</span>
+    </div>
+
+    <div class="apply-card">
+
+      <div class="apply-card-header">
+        <div class="apply-icon"><i class="bi bi-send-fill"></i></div>
+        <div>
+          <h2>Submit Your Proposal</h2>
+          <p>Write a compelling proposal to stand out from other applicants</p>
+        </div>
+      </div>
+
+      <!-- FLASH MESSAGES — exact same logic from original -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash-msg flash-{{ category }}">
+              <i class="bi bi-info-circle-fill"></i>
+              {{ message }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <div class="tip-box">
+        <i class="bi bi-lightbulb-fill" style="flex-shrink:0; margin-top:1px;"></i>
+        <span>Tip: Mention your relevant experience, how you'll approach the project, and your estimated timeline.</span>
+      </div>
+
+      <!-- FORM — exact same as original: method POST, name="proposal" -->
+      <form method="POST">
+
+        <label class="form-label" for="proposal">
+          Your Proposal <span style="color:#ef4444;">*</span>
+        </label>
+
+        <textarea
+          name="proposal"
+          id="proposal"
+          placeholder="Write your proposal here..."
+          required
+        ></textarea>
+
+        <div style="font-size:.75rem; color:var(--grey-text); margin-top:.35rem; margin-bottom:1.5rem;">
+          Be specific and professional — clients read every word.
+        </div>
+
+        <!-- exact same buttons from original -->
+        <div class="d-flex align-items-center gap-3">
+          <button type="submit">
+            <i class="bi bi-send-fill"></i> Submit Application
+          </button>
+          <a href="/view_projects" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Back
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+  </main>
+</div>
+
+<footer class="dash-footer">
+  <span>© 2025 ProlancerConnect — Final Year Project by Omkar Shirure & Sharvari Nirhali</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
